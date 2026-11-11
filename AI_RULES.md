@@ -1,6 +1,6 @@
 # GrindMoney AI Rules
 
-> Product type: PWA. Shared rules: [`../AGENTS.md`](../AGENTS.md) §1, §2, §4, §6 and §7, and the PWA rules in [`../PWA.md`](../PWA.md). This file adds GrindMoney rules and wins where the two differ.
+> Product type: PWA. Shared rules: [`../AGENTS.md`](../AGENTS.md), then the PWA rules in [`../platforms/pwa.md`](../platforms/pwa.md). This file adds GrindMoney rules and wins where the two differ.
 
 ## 1. Stack
 
@@ -16,11 +16,11 @@
 
 ## 3. UI
 
-- Look, top bar, shortcuts, toasts, dialogs, wording and languages follow `../PWA.md` UI. Do not restate them here; add only what differs.
+- Look, top bar, shortcuts, toasts, dialogs, wording and languages follow `../platforms/pwa.md` UI. Do not restate them here; add only what differs.
 - Product-specific top-bar controls: the account dictionary selector, placed before the file password field.
 - UI language: Japanese only, for Japanese users. Strings stay inline in `index.html` and `main.js`; money has no `lang/` folder or `i18n.js`, and no language choice.
 
-## 4. Known gaps against `../PWA.md`
+## 4. Known gaps against `../platforms/pwa.md`
 
 - Japanese comments in `main.js` and `index.html` stay: the shared rule does not require rewriting existing comments.
 - `sw.js` has an `offline.html` fallback; keep it in the precache, and keep its text bilingual.
