@@ -19,7 +19,7 @@
     <!-- Robots Meta Tag for Max Indexing -->
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="color-scheme" content="light" />
-    <title>GrindMoney - Serverless Edition</title>
+    <title>GrindMoney - Business Accounting Hub</title>
 
     <!-- OSのステータスバー色 -->
     <meta id="meta-theme-color" name="theme-color" content="#f8fafc" />
@@ -36,7 +36,7 @@
             "url": "https://grindsite.com/tools/money/",
             "operatingSystem": "Any",
             "applicationCategory": "BusinessApplication",
-            "description": "ブラウザ上で完全に動作する、安全でサーバーレス、オフラインファーストな会計・キャッシュ管理ハブ。WebAssembly SQLite とクライアントサイドの AES-256-GCM 暗号化を使用。",
+            "description": "ブラウザで素早く入力し、会計ソフトへ渡せる会計・キャッシュ管理ハブ。WebAssembly SQLite とクライアントサイドの AES-256-GCM 暗号化を使用。",
             "browserRequirements": "Requires a modern web browser with WebAssembly support (Chrome, Edge, Safari, Firefox). File System Access API is recommended.",
             "offers": {
               "@type": "Offer",
@@ -48,10 +48,10 @@
               "@id": "https://grindsite.com/#organization"
             },
             "featureList": [
-              "WebAssembly によるブラウザ内完結のサーバーレス SQLite データベース",
+              "WebAssembly によるブラウザ内の SQLite データベース",
               "強力なクライアントサイド AES-256-GCM 暗号化 (Web Crypto API)",
-              "SaaS サブスクリプション費用ゼロ、完全なデータ主権",
-              "オフラインファーストの PWA サポート",
+              "SaaS のサブスクリプション費用なし、データは自分のファイルに保存",
+              "インストールでき、接続がなくても動く PWA",
               "自動提案機能付きのカスタマイズ可能な勘定科目辞書",
               "日本円対応および数式パース機能",
               "ハッシュタグによるプロジェクト別集計機能",
@@ -79,10 +79,10 @@
               },
               {
                 "@type": "Question",
-                "name": "Is GrindMoney secure?",
+                "name": "How is my data protected in GrindMoney?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. Before saving, your database is strongly encrypted locally using AES-256-GCM via the Web Crypto API. Without your password, the data is completely inaccessible."
+                  "text": "Before saving, your database is encrypted in the browser with AES-256-GCM via the Web Crypto API. Without your password the file cannot be read, so choose a strong password."
                 }
               }
             ]
@@ -123,11 +123,11 @@
     <noscript>
       <article style="padding: 2rem; max-width: 800px; margin: 0 auto; font-family: sans-serif">
         <header>
-          <h2>GrindMoney - Serverless Edition</h2>
-          <p>A secure, serverless, offline-first business accounting hub.</p>
+          <h2>GrindMoney - Business Accounting Hub</h2>
+          <p>A business accounting hub for fast entry and clean export.</p>
           <p lang="ja">
-            GrindMoneyは、サーバー不要・完全オフラインで動作するローカルファーストの会計アプリです。AES-256-GCM暗号化とWebAssembly
-            SQLiteを採用し、安全なデータ管理を実現します。
+            GrindMoneyは、日々の入力を素早く済ませ、CSVで会計システムへ渡す会計アプリです。サーバーの用意はいらず、データはAES-256-GCMで暗号化して
+            WebAssembly SQLiteのファイルに保存します。
           </p>
         </header>
         <section>
@@ -135,14 +135,14 @@
           <ul>
             <li>
               <strong>Local-First:</strong> Runs entirely in your browser using WebAssembly SQLite. No
-              SaaS subscriptions, no servers.
+              SaaS subscriptions, no account; your data stays in your browser.
             </li>
             <li>
-              <strong>Secure:</strong> Client-side AES-256-GCM encryption for your database files.
+              <strong>Encryption:</strong> Client-side AES-256-GCM encryption for your database files.
             </li>
             <li>
-              <strong>Offline Ready:</strong> Progressive Web App (PWA) support for full offline
-              functionality.
+              <strong>Installable:</strong> Progressive Web App (PWA) that keeps working without a
+              connection.
             </li>
             <li>
               <strong>Features:</strong> CSV import/export, smart math expression parsing, and customizable account dictionary.
