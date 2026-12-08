@@ -1,6 +1,6 @@
 {
-  "name": "GrindMoney",
-  "short_name": "GrindMoney",
+  "name": "Money",
+  "short_name": "Money",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#fafafa",

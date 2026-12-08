@@ -214,7 +214,7 @@ async function markSecondaryTab() {
   if (isSecondaryTab) return;
   isSecondaryTab = true;
   await appAlert(
-    '⚠️ GrindMoneyは既に別のタブまたはウィンドウで開かれています。\n\nデータ競合（バックアップの巻き戻り）を防ぐため、このタブでは編集できません。\n元のタブを閉じてから再読み込みしてください。',
+    '⚠️ Moneyは既に別のタブまたはウィンドウで開かれています。\n\nデータ競合（バックアップの巻き戻り）を防ぐため、このタブでは編集できません。\n元のタブを閉じてから再読み込みしてください。',
   );
   document.body.style.opacity = '0.5';
   document.body.style.pointerEvents = 'none';
@@ -396,7 +396,7 @@ function setDirty(state) {
 
   // タブのタイトルとファイル名バッジの反映
   const fileName = fileHandle && fileHandle.name ? fileHandle.name : 'Unsaved.money';
-  const titleBase = `${fileName} - GrindMoney`;
+  const titleBase = `${fileName} - Money`;
   document.title = state ? `* ${titleBase}` : titleBase;
   const filenameBadge = document.getElementById('current-filename');
   if (filenameBadge) {
@@ -908,7 +908,7 @@ async function initSQLite() {
           <h1 style="color:#ef4444;margin-bottom:1rem;font-size:2rem;">起動に失敗しました</h1>
           <p style="font-size:1.1rem;margin-bottom:0.5rem;max-width:600px;">${reason}</p>
           <p style="color:#64748b;font-size:0.95rem;max-width:500px;margin-top:1.5rem;">
-            GrindMoney はブラウザ内の SQLite (WebAssembly) で動作します。HTTPS または localhost で配信してください。
+            Money はブラウザ内の SQLite (WebAssembly) で動作します。HTTPS または localhost で配信してください。
           </p>
         </div>
       `;
@@ -2602,7 +2602,7 @@ function renderData(focusBlockId = null) {
                 </div>
               </div>
 
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 tracking-tight">Welcome to GrindMoney</h2>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 tracking-tight">Welcome to Money</h2>
               <p class="text-sm text-slate-500 max-w-md mx-auto leading-relaxed mb-8">
                 .money ファイルをドラッグ＆ドロップするか、<br>上の入力欄から最初のブロックを作成しましょう。
               </p>
@@ -3341,10 +3341,10 @@ async function saveGrindFile(isSaveAs = false) {
         try {
           const todayStr = getTodayString().replace(/-/g, '');
           fileHandle = await window.showSaveFilePicker({
-            suggestedName: `GrindMoney_${todayStr}.money`,
+            suggestedName: `Money_${todayStr}.money`,
             types: [
               {
-                description: 'GrindMoney Database',
+                description: 'Money Database',
                 accept: { 'application/x-sqlite3': ['.money'] },
               },
             ],
@@ -3365,7 +3365,7 @@ async function saveGrindFile(isSaveAs = false) {
         const a = document.createElement('a');
         a.href = url;
         const todayStr = getTodayString().replace(/-/g, '');
-        a.download = fileHandle && fileHandle.name ? fileHandle.name : `GrindMoney_${todayStr}.money`;
+        a.download = fileHandle && fileHandle.name ? fileHandle.name : `Money_${todayStr}.money`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -3519,7 +3519,7 @@ async function processFileHandle(handle, isDummy = false) {
       if (!hasRecordsTable(newDb)) throw new Error('records table not found');
     } catch (e) {
       if (newDb) newDb.close();
-      throw new Error('Invalid GrindMoney database file.');
+      throw new Error('Invalid Money database file.');
     }
 
     // 読み込みが確定してから、パスワード状態を新しいファイルに合わせる
@@ -3594,7 +3594,7 @@ async function loadGrindFile() {
       const [handle] = await window.showOpenFilePicker({
         types: [
           {
-            description: 'GrindMoney Database',
+            description: 'Money Database',
             accept: {
               'application/x-sqlite3': ['.money', '.grind', '.sqlite'],
             },
@@ -4562,9 +4562,9 @@ async function executeCSVImport() {
 // 8. AI連携用のプロンプトコピー機能 (BYO-AIアプローチ)
 function copyAIPrompt() {
   const promptText = `あなたは優秀なデータ変換アシスタントです。
-私がこれから提示する『未知の会計ソフトのサンプルCSV』を解析し、GrindMoney（お金管理アプリ）に取り込むための『列の割り当て（マッピング）』を教えてください。
+私がこれから提示する『未知の会計ソフトのサンプルCSV』を解析し、Money（お金管理アプリ）に取り込むための『列の割り当て（マッピング）』を教えてください。
 
-GrindMoneyがインポートで必要とするデータは以下の4つです：
+Moneyがインポートで必要とするデータは以下の4つです：
 ・日付
 ・勘定科目 (任意)
 ・摘要 または メモ
@@ -5714,7 +5714,7 @@ function closeTagModal() {
 
 if (!window.isSecureContext) {
   appAlert(
-    '⚠️ セキュリティ警告 ⚠️\n\n現在のアクセス環境 (HTTP) では、ブラウザのセキュリティ制限によりファイルの読み書きや暗号化機能がブロックされます。\n\nGrindMoneyを正常に動作させるには、必ず「HTTPS」環境にアップロードするか、「localhost」で実行してください。',
+    '⚠️ セキュリティ警告 ⚠️\n\n現在のアクセス環境 (HTTP) では、ブラウザのセキュリティ制限によりファイルの読み書きや暗号化機能がブロックされます。\n\nMoneyを正常に動作させるには、必ず「HTTPS」環境にアップロードするか、「localhost」で実行してください。',
   );
   showToast(
     'エラー: HTTPS環境またはlocalhostでの実行が必要です',
