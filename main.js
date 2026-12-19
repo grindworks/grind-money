@@ -2838,13 +2838,13 @@ function updateOrCreateBlockElement(block, existingEl = null) {
 
         const diff = currentFiscalYear - itemFiscalYear;
         if (diff === 1) {
-          badgeHtml = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 mr-1.5 shrink-0 select-none" title="前年度の記録です">前期</span>`;
+          badgeHtml = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 mr-1 sm:mr-1.5 shrink-0 select-none" title="前年度の記録です">前期</span>`;
         } else if (diff >= 2) {
-          badgeHtml = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 mr-1.5 shrink-0 select-none" title="前々期以前の記録です">過年度</span>`;
+          badgeHtml = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 mr-1 sm:mr-1.5 shrink-0 select-none" title="前々期以前の記録です">過年度</span>`;
         }
 
         let dateClasses =
-          'text-xs font-mono mr-2 sm:mr-3 border px-1.5 py-0.5 rounded outline-none focus:ring-2 cursor-text transition-colors';
+          'text-xs font-mono mr-1 sm:mr-3 border px-1.5 py-0.5 rounded outline-none focus:ring-2 cursor-text transition-colors';
         let dateTitle = 'クリックして日付を編集';
         if (dStr > todayStr) {
           dateClasses +=
@@ -2867,7 +2867,7 @@ function updateOrCreateBlockElement(block, existingEl = null) {
       ? 'text-slate-400 bg-transparent border-transparent hover:bg-slate-100 focus:bg-slate-100'
       : 'text-primary bg-primary-50 border-primary/25 hover:bg-primary-100 focus:bg-primary-100';
 
-    let accountDisp = `<input type="text" data-id="${item.id}" data-field="account" aria-label="科目" list="account-suggestions" value="${escapeHtml(accStr)}" placeholder="科目"     class="text-xs px-1.5 py-0.5 rounded mr-2 outline-none focus:ring-2 focus:ring-primary/60 cursor-text transition-colors w-[84px] sm:w-[100px] shrink-0 text-left placeholder-primary/40 border ${accClasses}">`;
+    let accountDisp = `<input type="text" data-id="${item.id}" data-field="account" aria-label="科目" list="account-suggestions" value="${escapeHtml(accStr)}" placeholder="科目"     class="text-xs px-1 sm:px-1.5 py-0.5 rounded mr-1 sm:mr-2 outline-none focus:ring-2 focus:ring-primary/60 cursor-text transition-colors w-[52px] sm:w-[100px] max-sm:grow max-sm:max-w-24 shrink-0 text-left placeholder-primary/40 border ${accClasses}">`;
 
     // 決済ボタンの表示制御（すでに決済済みの行には表示しない）
     let checkBtnHtml = '';
@@ -2880,15 +2880,15 @@ function updateOrCreateBlockElement(block, existingEl = null) {
     }
 
     itemsHtml += `
-      <div class="flex justify-between items-center px-4 sm:px-8 py-3 sm:py-3.5 border-b border-slate-50 group/item transition-colors ${isCollection ? 'bg-slate-50/60' : 'hover:bg-slate-50/80'}">
-        <div class="flex items-center flex-1 min-w-0">
+      <div class="flex max-sm:flex-wrap max-sm:gap-y-2 justify-between items-center px-4 sm:px-8 py-3 sm:py-3.5 border-b border-slate-50 group/item transition-colors ${isCollection ? 'bg-slate-50/60' : 'hover:bg-slate-50/80'}">
+        <div class="flex max-sm:contents items-center flex-1 min-w-0">
           ${dateDisp}
           ${accountDisp}
-          <span data-id="${item.id}" data-field="memo" contenteditable="true" role="textbox" aria-label="メモ"     class="${isCollection ? 'text-slate-500' : 'text-slate-900'} font-medium truncate outline-none focus:bg-primary-50 focus:ring-2 focus:ring-primary/25 px-1 rounded cursor-text transition-colors empty:inline-block empty:min-w-12 empty:bg-slate-100 empty:before:content-['✎_未入力'] empty:before:text-slate-400 empty:before:text-xs empty:before:font-normal empty:before:pointer-events-none empty:focus:before:opacity-50">${escapeHtml(item.memo)}</span>
+          <span data-id="${item.id}" data-field="memo" contenteditable="true" role="textbox" aria-label="メモ"     class="${isCollection ? 'text-slate-500' : 'text-slate-900'} font-medium truncate max-sm:-order-2 max-sm:grow max-sm:basis-[calc(100%-7.25rem)] max-sm:pl-0 outline-none focus:bg-primary-50 focus:ring-2 focus:ring-primary/25 px-1 rounded cursor-text transition-colors empty:inline-block empty:min-w-12 empty:bg-slate-100 empty:before:content-['✎_未入力'] empty:before:text-slate-400 empty:before:text-xs empty:before:font-normal empty:before:pointer-events-none empty:focus:before:opacity-50">${escapeHtml(item.memo)}</span>
         </div>
-        <div class="flex items-center space-x-1.5 sm:space-x-4 ml-2 sm:ml-auto shrink-0">
-          <input type="text" data-id="${item.id}" data-field="amount" aria-label="金額" inputmode="decimal" placeholder="0" value="${item.amount !== null && item.amount !== '' && item.amount !== undefined ? jpyFormatter.format(item.amount) : ''}"      class="bg-transparent border-0 p-0 font-medium tabular-nums tracking-tight ${isCollection ? 'text-slate-400' : 'text-slate-900'} text-right outline-none focus:bg-primary-50 focus:ring-2 focus:ring-primary/25 px-1 rounded cursor-text transition-colors w-[50px] sm:w-[80px]"><span class="text-slate-400 text-xs font-sans hidden sm:inline">円</span>
-          <div class="flex items-center space-x-0.5 sm:space-x-1 md:opacity-0 md:group-hover/item:opacity-100 focus-within:opacity-100 transition-opacity">
+        <div class="flex max-sm:contents items-center sm:space-x-4 sm:ml-auto shrink-0">
+          <input type="text" data-id="${item.id}" data-field="amount" aria-label="金額" inputmode="decimal" placeholder="0" value="${item.amount !== null && item.amount !== '' && item.amount !== undefined ? jpyFormatter.format(item.amount) : ''}"      class="bg-transparent border-0 p-0 font-medium tabular-nums tracking-tight ${isCollection ? 'text-slate-400' : 'text-slate-900'} text-right outline-none focus:bg-primary-50 focus:ring-2 focus:ring-primary/25 px-1 rounded cursor-text transition-colors max-sm:-order-1 max-sm:pr-0 w-28 sm:w-[80px]"><span class="text-slate-400 text-xs font-sans hidden sm:inline">円</span>
+          <div class="flex items-center max-sm:ml-auto space-x-0.5 sm:space-x-1 md:opacity-0 md:group-hover/item:opacity-100 focus-within:opacity-100 transition-opacity">
             ${checkBtnHtml}
             <button data-action="duplicateRecord" data-id="${item.id}" aria-label="複製" class="text-slate-300 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/30 rounded p-1.5 sm:p-2 -m-1 transition-colors cursor-pointer" title="複製">
               <svg class="w-4 h-4 pointer-events-none"><use href="#icon-copy"></use></svg>
@@ -2956,13 +2956,13 @@ function updateOrCreateBlockElement(block, existingEl = null) {
       <svg class="w-5 h-5"><use href="#icon-squares-plus"></use></svg>
     </button>
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all hover:border-slate-300 hover:shadow-md">
-    <div data-action="toggleBlock" data-block-id="${block.id}" class="bg-slate-50/50 px-8 py-5 border-b border-slate-100 flex justify-between items-center transition-colors cursor-pointer select-none group/header hover:bg-slate-100">
-      <div class="flex items-center gap-3 overflow-hidden">
-        <svg id="block-icon-${block.id}" class="w-5 h-5 text-slate-400 transition-transform duration-200" style="transform: ${iconRotation};"><use href="#icon-chevron-down"></use></svg>
+    <div data-action="toggleBlock" data-block-id="${block.id}" class="bg-slate-50/50 px-4 sm:px-8 py-5 border-b border-slate-100 flex max-sm:flex-wrap max-sm:gap-y-2 justify-between items-center transition-colors cursor-pointer select-none group/header hover:bg-slate-100">
+      <div class="flex items-center gap-3 overflow-hidden max-sm:basis-full">
+        <svg id="block-icon-${block.id}" class="w-5 h-5 max-sm:shrink-0 text-slate-400 transition-transform duration-200" style="transform: ${iconRotation};"><use href="#icon-chevron-down"></use></svg>
         <h2 data-id="${block.id}" data-field="memo" contenteditable="true"      class="select-text text-xl font-extrabold text-slate-900 tracking-tight outline-none focus:bg-white focus:ring-2 focus:ring-primary/30 px-1 rounded cursor-text truncate transition-colors empty:inline-block empty:min-w-20 empty:bg-slate-100 empty:before:content-['✎_タイトル未入力'] empty:before:text-slate-400 empty:before:text-sm empty:before:font-normal empty:before:pointer-events-none empty:focus:before:opacity-50">${escapeHtml(block.memo)}</h2>
         ${blockBadgeHtml}
       </div>
-      <div class="flex items-center shrink-0">
+      <div class="flex items-center max-sm:w-full max-sm:justify-end shrink-0">
         <div class="font-bold tabular-nums tracking-tight text-slate-900 text-lg"><span id="block-total-${block.id}">${jpyFormatter.format(blockTotal)}</span> <span class="text-slate-400 text-sm font-sans">円</span></div>
         <div class="flex items-center pl-4 border-l border-slate-200/50 ml-4 shrink-0 h-8">
           <button data-action="sortBlockByDate" data-block-id="${block.id}" aria-label="日付順に並べ替え" class="w-8 h-8 flex items-center justify-center rounded text-slate-300 hover:bg-slate-100 hover:text-slate-600 md:opacity-0 md:group-hover/block:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-slate-200 transition-all cursor-pointer mr-1 ${block.children.length < 2 ? 'opacity-30 pointer-events-none md:!opacity-30' : ''}" title="日付の古い順に並べ替える">
