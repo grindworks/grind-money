@@ -2987,7 +2987,7 @@ function updateOrCreateBlockElement(block, existingEl = null) {
             <input type="date" aria-label="追加する明細の日付" class="${dateInputClass}" value="${defaultDate}">
             <button type="button" data-action="adjustDate" data-delta="1" aria-label="1日進める" class="text-slate-400 hover:text-slate-800 w-8 h-8 flex items-center justify-center font-bold cursor-pointer outline-none transition-colors touch-manipulation" title="+1日">+</button>
           </div>
-          <input type="text" aria-label="追加する明細の科目" placeholder="科目" value="${escapeHtml(defaultAccount)}" list="account-suggestions"    class="item-account bg-transparent border-0 focus:ring-0 p-0 text-slate-600 placeholder-slate-400 w-20 shrink-0 text-sm outline-none text-center" style="min-width: 60px;">
+          <input type="text" aria-label="追加する明細の科目" placeholder="科目" value="${escapeHtml(defaultAccount)}" list="account-suggestions"    class="item-account [&::-webkit-calendar-picker-indicator]:hidden! bg-transparent border-0 focus:ring-0 p-0 text-slate-600 placeholder-slate-400 w-20 shrink-0 text-sm outline-none text-center" style="min-width: 60px;">
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto md:flex-1 pl-6 md:pl-0 mt-2 sm:mt-0">
