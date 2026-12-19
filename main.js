@@ -2976,21 +2976,21 @@ function updateOrCreateBlockElement(block, existingEl = null) {
     </div>
     <div id="block-body-${block.id}" class="transition-all duration-300 ease-in-out overflow-hidden" style="max-height: ${maxH}; opacity: ${op};">
       <div class="">${itemsHtml}</div>
-      <div class="px-8 py-4 bg-white transition-colors">
+      <div class="px-4 sm:px-8 py-4 bg-white transition-colors">
       <form id="block-form-${block.id}" class="block-form flex flex-wrap md:flex-nowrap items-center gap-2 sm:gap-3 px-3 py-2 -mx-3 rounded-md transition-all focus-within:bg-slate-50 focus-within:ring-1 focus-within:ring-slate-200" data-block-id="${block.id}">
         <span class="text-primary text-xl leading-none font-light hidden sm:inline">+</span>
 
         <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <button type="submit" aria-label="明細を追加" class="text-primary bg-primary/10 hover:bg-primary/20 rounded-full w-8 h-8 flex items-center justify-center text-xl leading-none font-light sm:hidden transition-colors outline-none focus:ring-2 focus:ring-primary/50 shrink-0">+</button>
           <div class="flex items-center bg-slate-50 rounded-md px-1 py-1 border border-slate-200 transition-colors">
-            <button type="button" data-action="adjustDate" data-delta="-1" aria-label="1日戻す" class="text-slate-400 hover:text-slate-800 w-8 h-8 flex items-center justify-center font-bold cursor-pointer outline-none transition-colors touch-manipulation" title="-1日">-</button>
+            <button type="button" data-action="adjustDate" data-delta="-1" aria-label="1日戻す" class="text-slate-400 hover:text-slate-800 w-8 h-8 hidden sm:flex items-center justify-center font-bold cursor-pointer outline-none transition-colors touch-manipulation" title="-1日">-</button>
             <input type="date" aria-label="追加する明細の日付" class="${dateInputClass}" value="${defaultDate}">
-            <button type="button" data-action="adjustDate" data-delta="1" aria-label="1日進める" class="text-slate-400 hover:text-slate-800 w-8 h-8 flex items-center justify-center font-bold cursor-pointer outline-none transition-colors touch-manipulation" title="+1日">+</button>
+            <button type="button" data-action="adjustDate" data-delta="1" aria-label="1日進める" class="text-slate-400 hover:text-slate-800 w-8 h-8 hidden sm:flex items-center justify-center font-bold cursor-pointer outline-none transition-colors touch-manipulation" title="+1日">+</button>
           </div>
-          <input type="text" aria-label="追加する明細の科目" placeholder="科目" value="${escapeHtml(defaultAccount)}" list="account-suggestions"    class="item-account [&::-webkit-calendar-picker-indicator]:hidden! bg-transparent border-0 focus:ring-0 p-0 text-slate-600 placeholder-slate-400 w-20 shrink-0 text-sm outline-none text-center" style="min-width: 60px;">
+          <input type="text" aria-label="追加する明細の科目" placeholder="科目" value="${escapeHtml(defaultAccount)}" list="account-suggestions"    class="item-account [&::-webkit-calendar-picker-indicator]:hidden! bg-transparent border-0 focus:ring-0 p-0 text-slate-600 placeholder-slate-400 w-20 sm:shrink-0 text-sm outline-none text-center" style="min-width: 60px;">
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto md:flex-1 pl-6 md:pl-0 mt-2 sm:mt-0">
+        <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto md:flex-1 sm:pl-6 md:pl-0 mt-2 sm:mt-0">
           <input type="text" aria-label="追加する明細のメモ" placeholder="明細を追加..." list="memo-suggestions"     class="item-memo bg-transparent border-0 focus:ring-0 p-0 text-slate-900 placeholder-slate-400 flex-1 text-sm font-medium outline-none min-w-[100px]">
           <input type="text" aria-label="追加する明細の金額（数式可）" inputmode="decimal" placeholder="金額(数式OK)" class="item-amount bg-transparent border-0 focus:ring-0 p-0 text-right tabular-nums tracking-tight text-slate-900 placeholder-slate-400 w-24 sm:w-32 shrink-0 text-sm outline-none" style="min-width: 104px;"    title="数式計算（+ - * /）が使えます">
         </div>
