@@ -2867,7 +2867,7 @@ function updateOrCreateBlockElement(block, existingEl = null) {
       ? 'text-slate-400 bg-transparent border-transparent hover:bg-slate-100 focus:bg-slate-100'
       : 'text-primary bg-primary-50 border-primary/25 hover:bg-primary-100 focus:bg-primary-100';
 
-    let accountDisp = `<input type="text" data-id="${item.id}" data-field="account" aria-label="科目" list="account-suggestions" value="${escapeHtml(accStr)}" placeholder="科目"     class="text-xs px-1 sm:px-1.5 py-0.5 rounded mr-1 sm:mr-2 outline-none focus:ring-2 focus:ring-primary/60 cursor-text transition-colors w-[52px] sm:w-[100px] max-sm:grow max-sm:max-w-24 shrink-0 text-left placeholder-primary/40 border ${accClasses}">`;
+    let accountDisp = `<input type="text" data-id="${item.id}" data-field="account" aria-label="科目" list="account-suggestions" value="${escapeHtml(accStr)}" placeholder="科目"     class="text-xs px-1 sm:px-1.5 py-0.5 rounded mr-1 sm:mr-2 outline-none focus:ring-2 focus:ring-primary/60 cursor-text transition-colors w-[52px] sm:w-[100px] [&::-webkit-calendar-picker-indicator]:hidden! max-sm:grow max-sm:max-w-24 shrink-0 text-left placeholder-primary/40 border ${accClasses}">`;
 
     // 決済ボタンの表示制御（すでに決済済みの行には表示しない）
     let checkBtnHtml = '';
