@@ -591,7 +591,7 @@
               <!-- 未保存バッジ -->
               <span id="dirty-badge" class="absolute -top-1 -right-1 hidden h-3 w-3">
                 <span
-                  class="relative inline-flex h-3 w-3 rounded-full border-2 border-white bg-orange-500 shadow-[0_0_8px_theme(colors.orange.500)]"
+                  class="relative inline-flex h-3 w-3 rounded-full border-2 border-white bg-amber-500 shadow-[0_0_8px_theme(colors.amber.500)]"
                 ></span>
               </span>
             </button>
@@ -694,9 +694,9 @@
                   >
                     <span class="relative flex h-2 w-2">
                       <span
-                        class="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"
                       ></span>
-                      <span class="relative inline-flex h-2 w-2 rounded-full bg-orange-500"></span>
+                      <span class="relative inline-flex h-2 w-2 rounded-full bg-amber-500"></span>
                     </span>
                     保存
                   </button>
@@ -763,8 +763,8 @@
               <div class="mx-0.5 h-4 w-px bg-slate-200"></div>
               <button
                 data-action="setCalendarYearFilter"
-                data-active-classes="!bg-green-600 !text-white !border-green-600"
-                class="cursor-pointer rounded border border-green-100 bg-green-50 px-2 py-1 text-[10px] font-bold text-green-700 shadow-sm transition-colors hover:border-green-600 hover:bg-green-600 hover:text-white"
+                data-active-classes="!bg-primary !text-white !border-primary"
+                class="cursor-pointer rounded border border-primary-100 bg-primary-50 px-2 py-1 text-[10px] font-bold text-primary shadow-sm transition-colors hover:border-primary hover:bg-primary hover:text-white"
               >
                 今年 (1-12月)
               </button>
@@ -772,23 +772,23 @@
                 <button
                   id="prev-fiscal-year-btn"
                   data-action="setPreviousFiscalYearFilter"
-                  data-active-classes="!bg-purple-600 !text-white !border-purple-600"
-                  class="cursor-pointer rounded-l border border-r-0 border-purple-100 bg-purple-50 px-2 py-1 text-[10px] font-bold text-purple-700 shadow-sm transition-colors hover:border-purple-600 hover:bg-purple-600 hover:text-white"
+                  data-active-classes="!bg-primary !text-white !border-primary"
+                  class="cursor-pointer rounded-l border border-r-0 border-primary-100 bg-primary-50 px-2 py-1 text-[10px] font-bold text-primary shadow-sm transition-colors hover:border-primary hover:bg-primary hover:text-white"
                 >
                   前年度
                 </button>
                 <button
                   id="fiscal-year-btn"
                   data-action="setFiscalYearFilter"
-                  data-active-classes="!bg-purple-600 !text-white !border-purple-600"
-                  class="cursor-pointer border border-r-0 border-purple-100 bg-purple-50 px-2 py-1 text-[10px] font-bold text-purple-700 shadow-sm transition-colors hover:border-purple-600 hover:bg-purple-600 hover:text-white"
+                  data-active-classes="!bg-primary !text-white !border-primary"
+                  class="cursor-pointer border border-r-0 border-primary-100 bg-primary-50 px-2 py-1 text-[10px] font-bold text-primary shadow-sm transition-colors hover:border-primary hover:bg-primary hover:text-white"
                 >
                   今年度
                 </button>
                 <button
                   id="fiscal-month-gear-btn"
                   data-action="changeFiscalMonth"
-                  class="flex cursor-pointer items-center justify-center rounded-r border border-purple-100 bg-purple-50 px-2 py-1 text-purple-500 shadow-sm transition-colors hover:border-purple-600 hover:bg-purple-600 hover:text-white"
+                  class="flex cursor-pointer items-center justify-center rounded-r border border-primary-100 bg-primary-50 px-2 py-1 text-primary shadow-sm transition-colors hover:border-primary hover:bg-primary hover:text-white"
                   title="開始月を変更"
                 >
                   <svg class="h-3.5 w-3.5">
@@ -1024,7 +1024,7 @@
           <!-- エクスポート対象期間の表示 -->
           <div
             id="export-period-info"
-            class="rounded-md border border-blue-200 bg-primary-50 px-3 py-2.5 text-xs font-medium text-blue-700"
+            class="rounded-md border border-primary/25 bg-primary-50 px-3 py-2.5 text-xs font-medium text-primary-hover"
           ></div>
 
           <div>
@@ -1158,7 +1158,7 @@
               <button
                 type="button"
                 data-action="setAllCustomAccountsHidden" data-hidden="false"
-                class="rounded-md bg-primary-50 px-2 py-1 text-[11px] font-bold text-primary transition-colors hover:text-blue-700"
+                class="rounded-md bg-primary-50 px-2 py-1 text-[11px] font-bold text-primary transition-colors hover:text-primary-hover"
               >
                 すべて表示
               </button>

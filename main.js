@@ -1033,7 +1033,7 @@ async function initSQLite() {
         migrateDatabase();
         setDirty(true);
 
-        showToast('未保存データを復元しました', '<span class="text-orange-400">↺</span>');
+        showToast('未保存データを復元しました', '<span class="text-amber-400">↺</span>');
       } catch (dbError) {
         console.error('Failed to restore the draft. The data is damaged.', dbError);
         await appAlert('⚠️ 前回の未保存データが破損しているため、復元を中止しました。');
@@ -1076,7 +1076,7 @@ async function initSQLite() {
 
       migrateDatabase();
 
-      showToast('SQLite起動完了', '<span class="text-green-400">●</span>');
+      showToast('SQLite起動完了', '<span class="text-emerald-400">●</span>');
     }
 
     // DB内の設定を読み込んでUIに反映
@@ -1300,7 +1300,7 @@ async function addItem(parentId, memo, amount, dateStr, accountStr) {
   if (dateStr) {
     const todayStr = getTodayString();
     if (dateStr > todayStr) {
-      showToast('未来の日付で登録しました', '<span class="text-orange-400">⚠️</span>');
+      showToast('未来の日付で登録しました', '<span class="text-amber-400">⚠️</span>');
     }
   }
 
@@ -1342,7 +1342,7 @@ function showAllPeriodsIfOutsideFilter(dateStr) {
   // ステータスバーで通知
   showToast(
     '追加した日付がフィルター外のため、「すべての期間」に表示を戻しました',
-    '<span class="text-blue-400">👀</span>',
+    '<span class="text-primary-100">👀</span>',
   );
 }
 
@@ -1441,8 +1441,8 @@ function autoSuggestAccount(memoInput) {
         accountInput.value = account; // 科目を自動入力
 
         // （おまけ）自動入力されたことがユーザーに伝わるよう、一瞬だけ色を変えるマイクロインタラクション
-        accountInput.classList.add('!bg-purple-100', '!text-purple-700', 'transition-colors');
-        setTimeout(() => accountInput.classList.remove('!bg-purple-100', '!text-purple-700'), 1000);
+        accountInput.classList.add('!bg-primary-100', '!text-primary-hover', 'transition-colors');
+        setTimeout(() => accountInput.classList.remove('!bg-primary-100', '!text-primary-hover'), 1000);
       }
     }
   } catch (e) {
@@ -1637,7 +1637,7 @@ async function updateRecord(id, field, newValue, element) {
     const today = new Date();
     const todayStr = `${getTodayString()} 00:00:00`;
     if (val > todayStr) {
-      showToast('未来の日付が入力されました', '<span class="text-orange-400">⚠️</span>');
+      showToast('未来の日付が入力されました', '<span class="text-amber-400">⚠️</span>');
     }
   }
 
@@ -1745,7 +1745,7 @@ async function updateRecord(id, field, newValue, element) {
       }
       showToast(
         '日付がフィルター外に変更されたため、「すべての期間」を表示します',
-        '<span class="text-blue-400">👀</span>',
+        '<span class="text-primary-100">👀</span>',
       );
     }
 
@@ -2630,7 +2630,7 @@ function renderData(focusBlockId = null) {
              </p>
              <p class="opacity-80">ファイルの直接上書き保存（File System API）が有効です</p>
            </div>`
-        : `<div class="mt-8 flex flex-col items-center gap-1.5 text-[11px] text-orange-600 bg-orange-50 px-4 py-2.5 rounded-xl border border-orange-200">
+        : `<div class="mt-8 flex flex-col items-center gap-1.5 text-[11px] text-amber-700 bg-amber-50 px-4 py-2.5 rounded-xl border border-amber-200">
              <p class="font-bold flex items-center gap-1 text-xs">
                ⚠️ 推奨ブラウザ: Chrome または Edge
              </p>
@@ -2646,7 +2646,7 @@ function renderData(focusBlockId = null) {
            <div class="relative z-10 flex flex-col items-center">
               <!-- アイコングループを完全にフラット化 -->
               <div class="relative flex items-center justify-center mb-6">
-                <div class="relative w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center border border-blue-200">
+                <div class="relative w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center border border-primary/25">
                   <svg class="w-8 h-8 text-primary"><use href="#icon-money"></use></svg>
                 </div>
               </div>
@@ -2661,7 +2661,7 @@ function renderData(focusBlockId = null) {
                 <button data-action="focusNewBlockMemo" class="bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-full text-sm font-bold shadow-sm transition-all active:scale-95 flex items-center gap-2">
                   <span class="text-lg font-light leading-none mb-0.5">+</span> 新しいブロックを作る
                 </button>
-                <button data-action="clickCsvInput" class="bg-white hover:bg-primary-50 text-blue-700 border border-blue-200 px-6 py-3 rounded-full text-sm font-bold shadow-sm transition-all active:scale-95 flex items-center gap-2">
+                <button data-action="clickCsvInput" class="bg-white hover:bg-primary-50 text-primary-hover border border-primary/25 px-6 py-3 rounded-full text-sm font-bold shadow-sm transition-all active:scale-95 flex items-center gap-2">
                   <svg class="w-4 h-4"><use href="#icon-import"></use></svg> CSVをインポート
                 </button>
               </div>
@@ -2838,7 +2838,7 @@ function updateOrCreateBlockElement(block, existingEl = null) {
 
         const diff = currentFiscalYear - itemFiscalYear;
         if (diff === 1) {
-          badgeHtml = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 mr-1.5 shrink-0 select-none" title="前年度の記録です">前期</span>`;
+          badgeHtml = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 mr-1.5 shrink-0 select-none" title="前年度の記録です">前期</span>`;
         } else if (diff >= 2) {
           badgeHtml = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 mr-1.5 shrink-0 select-none" title="前々期以前の記録です">過年度</span>`;
         }
@@ -2854,7 +2854,7 @@ function updateOrCreateBlockElement(block, existingEl = null) {
           // 決済行の場合は日付の背景色を少し控えめにする
           dateClasses += isCollection
             ? ' text-slate-400 bg-transparent border-transparent hover:bg-slate-100'
-            : ' text-slate-500 bg-slate-100 border-slate-200 focus:ring-blue-200 hover:bg-slate-200';
+            : ' text-slate-500 bg-slate-100 border-slate-200 focus:ring-primary/25 hover:bg-slate-200';
         }
 
         dateDisp = `${badgeHtml}<span data-id="${item.id}" data-field="created_at" data-year="${displayYear}" contenteditable="true" role="textbox" aria-label="日付（月/日）"    class="${dateClasses}" title="${dateTitle}">${imm}/${idd}</span>`;
@@ -2865,9 +2865,9 @@ function updateOrCreateBlockElement(block, existingEl = null) {
     // 決済行の場合は科目の色をミュートする
     const accClasses = isCollection
       ? 'text-slate-400 bg-transparent border-transparent hover:bg-slate-100 focus:bg-slate-100'
-      : 'text-primary bg-primary-50 border-blue-200 hover:bg-primary-100 focus:bg-primary-100';
+      : 'text-primary bg-primary-50 border-primary/25 hover:bg-primary-100 focus:bg-primary-100';
 
-    let accountDisp = `<input type="text" data-id="${item.id}" data-field="account" aria-label="科目" list="account-suggestions" value="${escapeHtml(accStr)}" placeholder="科目"     class="text-xs px-1.5 py-0.5 rounded mr-2 outline-none focus:ring-2 focus:ring-blue-400 cursor-text transition-colors w-[84px] sm:w-[100px] shrink-0 text-left placeholder-blue-300 border ${accClasses}">`;
+    let accountDisp = `<input type="text" data-id="${item.id}" data-field="account" aria-label="科目" list="account-suggestions" value="${escapeHtml(accStr)}" placeholder="科目"     class="text-xs px-1.5 py-0.5 rounded mr-2 outline-none focus:ring-2 focus:ring-primary/60 cursor-text transition-colors w-[84px] sm:w-[100px] shrink-0 text-left placeholder-primary/40 border ${accClasses}">`;
 
     // 決済ボタンの表示制御（すでに決済済みの行には表示しない）
     let checkBtnHtml = '';
@@ -2884,10 +2884,10 @@ function updateOrCreateBlockElement(block, existingEl = null) {
         <div class="flex items-center flex-1 min-w-0">
           ${dateDisp}
           ${accountDisp}
-          <span data-id="${item.id}" data-field="memo" contenteditable="true" role="textbox" aria-label="メモ"     class="${isCollection ? 'text-slate-500' : 'text-slate-900'} font-medium truncate outline-none focus:bg-primary-50 focus:ring-2 focus:ring-blue-200 px-1 rounded cursor-text transition-colors empty:inline-block empty:min-w-12 empty:bg-slate-100 empty:before:content-['✎_未入力'] empty:before:text-slate-400 empty:before:text-xs empty:before:font-normal empty:before:pointer-events-none empty:focus:before:opacity-50">${escapeHtml(item.memo)}</span>
+          <span data-id="${item.id}" data-field="memo" contenteditable="true" role="textbox" aria-label="メモ"     class="${isCollection ? 'text-slate-500' : 'text-slate-900'} font-medium truncate outline-none focus:bg-primary-50 focus:ring-2 focus:ring-primary/25 px-1 rounded cursor-text transition-colors empty:inline-block empty:min-w-12 empty:bg-slate-100 empty:before:content-['✎_未入力'] empty:before:text-slate-400 empty:before:text-xs empty:before:font-normal empty:before:pointer-events-none empty:focus:before:opacity-50">${escapeHtml(item.memo)}</span>
         </div>
         <div class="flex items-center space-x-1.5 sm:space-x-4 ml-2 sm:ml-auto shrink-0">
-          <input type="text" data-id="${item.id}" data-field="amount" aria-label="金額" inputmode="decimal" placeholder="0" value="${item.amount !== null && item.amount !== '' && item.amount !== undefined ? jpyFormatter.format(item.amount) : ''}"      class="bg-transparent border-0 p-0 font-medium tabular-nums tracking-tight ${isCollection ? 'text-slate-400' : 'text-slate-900'} text-right outline-none focus:bg-primary-50 focus:ring-2 focus:ring-blue-200 px-1 rounded cursor-text transition-colors w-[50px] sm:w-[80px]"><span class="text-slate-400 text-xs font-sans hidden sm:inline">円</span>
+          <input type="text" data-id="${item.id}" data-field="amount" aria-label="金額" inputmode="decimal" placeholder="0" value="${item.amount !== null && item.amount !== '' && item.amount !== undefined ? jpyFormatter.format(item.amount) : ''}"      class="bg-transparent border-0 p-0 font-medium tabular-nums tracking-tight ${isCollection ? 'text-slate-400' : 'text-slate-900'} text-right outline-none focus:bg-primary-50 focus:ring-2 focus:ring-primary/25 px-1 rounded cursor-text transition-colors w-[50px] sm:w-[80px]"><span class="text-slate-400 text-xs font-sans hidden sm:inline">円</span>
           <div class="flex items-center space-x-0.5 sm:space-x-1 md:opacity-0 md:group-hover/item:opacity-100 focus-within:opacity-100 transition-opacity">
             ${checkBtnHtml}
             <button data-action="duplicateRecord" data-id="${item.id}" aria-label="複製" class="text-slate-300 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/30 rounded p-1.5 sm:p-2 -m-1 transition-colors cursor-pointer" title="複製">
@@ -2925,7 +2925,7 @@ function updateOrCreateBlockElement(block, existingEl = null) {
       const minDiff = validDiffs.reduce((min, curr) => Math.min(min, curr), Infinity);
 
       if (minDiff === 1) {
-        blockBadgeHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 ml-2 shrink-0 select-none" title="このブロックは前年度のデータです">前期</span>`;
+        blockBadgeHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 ml-2 shrink-0 select-none" title="このブロックは前年度のデータです">前期</span>`;
       } else if (minDiff >= 2) {
         blockBadgeHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 ml-2 shrink-0 select-none" title="このブロックは前々期以前のデータです">過年度</span>`;
       }
@@ -3255,7 +3255,7 @@ function duplicateRecord(id) {
       setDirty(true);
       renderData();
 
-      showToast('明細を複製しました', '<span class="text-green-400">📋</span>');
+      showToast('明細を複製しました', '<span class="text-emerald-400">📋</span>');
 
       // 画面の再描画が終わった直後に、新しい行の日付にフォーカスを当てて全選択する
       requestAnimationFrame(() => {
@@ -3383,13 +3383,13 @@ async function saveGrindFile(isSaveAs = false) {
           // 万が一の重複を防ぐためハードコードで復元元を指定
           const originalUse = `<use href="#icon-save"></use>`;
           iconSvg.innerHTML = `<use href="#icon-check"></use>`;
-          iconSvg.classList.add('text-green-500', 'scale-125');
-          saveBtn.classList.add('ring-2', 'ring-green-500/20', 'bg-green-50');
+          iconSvg.classList.add('text-emerald-500', 'scale-125');
+          saveBtn.classList.add('ring-2', 'ring-emerald-500/20', 'bg-emerald-50');
 
           setTimeout(() => {
             iconSvg.innerHTML = originalUse;
-            iconSvg.classList.remove('text-green-500', 'scale-125');
-            saveBtn.classList.remove('ring-2', 'ring-green-500/20', 'bg-green-50');
+            iconSvg.classList.remove('text-emerald-500', 'scale-125');
+            saveBtn.classList.remove('ring-2', 'ring-emerald-500/20', 'bg-emerald-50');
             iconSvg.removeAttribute('data-animating');
           }, 1500);
         }
@@ -3435,7 +3435,7 @@ async function saveGrindFile(isSaveAs = false) {
         clearMigratedLocalStorageIfPresent();
         showToast(
           `データを "${a.download}" としてダウンロードしました`,
-          '<span class="text-green-400">💾</span>',
+          '<span class="text-emerald-400">💾</span>',
         );
         showSaveSuccessFeedback();
         lastSavedPasswordHash = currentHash;
@@ -3473,7 +3473,7 @@ async function saveGrindFile(isSaveAs = false) {
 
     showToast(
       `データを "${fileHandle.name}" に保存しました`,
-      '<span class="text-green-400">💾</span>',
+      '<span class="text-emerald-400">💾</span>',
     );
     showSaveSuccessFeedback();
     lastSavedPasswordHash = currentHash;
@@ -3626,7 +3626,7 @@ async function processFileHandle(handle, isDummy = false) {
 
     showToast(
       `ファイル "${file.name}" を読み込みました`,
-      '<span class="text-blue-400">📂</span>',
+      '<span class="text-primary-100">📂</span>',
     );
 
     // 【パフォーマンス対策】ファイル読み込み時も同様にデフォルト期間を最適化
@@ -4075,7 +4075,7 @@ async function exportCSV(format = 'yayoi') {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 
   if (exclusionNotes.length > 0) {
-    showToast(exclusionNotes.join('。'), '<span class="text-orange-400">⚠️</span>', { duration: 6000 });
+    showToast(exclusionNotes.join('。'), '<span class="text-amber-400">⚠️</span>', { duration: 6000 });
   }
 }
 
@@ -4344,16 +4344,16 @@ function renderCSVPreview() {
     let badgeClass = 'bg-slate-200 text-slate-500';
     if (i === mapDate) {
       label = '日付';
-      badgeClass = 'bg-primary-100 text-blue-700';
+      badgeClass = 'bg-primary-100 text-primary-hover';
     } else if (i === mapAccount) {
       label = '科目';
-      badgeClass = 'bg-purple-100 text-purple-700';
+      badgeClass = 'bg-primary-100 text-primary-hover';
     } else if (i === mapMemo) {
       label = 'メモ';
-      badgeClass = 'bg-green-100 text-green-700';
+      badgeClass = 'bg-primary-100 text-primary-hover';
     } else if (i === mapAmount) {
       label = '金額';
-      badgeClass = 'bg-orange-100 text-orange-700';
+      badgeClass = 'bg-primary-100 text-primary-hover';
     }
 
     if (label) {
@@ -4606,7 +4606,7 @@ async function executeCSVImport() {
         : '';
     showToast(
       `${successCount} 件のデータをインポートしました${skipNote}`,
-      '<span class="text-green-400">✨</span>',
+      '<span class="text-emerald-400">✨</span>',
       { duration: skipTotal > 0 ? 6000 : 3000 },
     );
   } catch (err) {
@@ -4686,7 +4686,7 @@ async function copyAsMarkdown() {
   });
 
   if (!navigator.clipboard || !navigator.clipboard.writeText) {
-    showToast('この環境ではクリップボードにコピーできません', '<span class="text-orange-400">⚠️</span>');
+    showToast('この環境ではクリップボードにコピーできません', '<span class="text-amber-400">⚠️</span>');
     return;
   }
   navigator.clipboard
@@ -4905,7 +4905,7 @@ function getDynamicCommands() {
           // 挿入コマンド
           dynamicCommands.push({
             id: `tpl_insert_${row[0]}`,
-            icon: '<svg class="w-5 h-5 text-amber-500"><use href="#icon-sparkles"></use></svg>',
+            icon: '<svg class="w-5 h-5"><use href="#icon-sparkles"></use></svg>',
             title: `[挿入] ${escapeHtml(row[1])}`,
             action: () => insertTemplate(row[0]),
           });
@@ -4945,7 +4945,7 @@ function getFilteredCommands(query) {
       if (calcResult !== null) {
         filtered.unshift({
           id: 'calculator',
-          icon: '<svg class="w-5 h-5 text-green-500"><use href="#icon-sparkles"></use></svg>',
+          icon: '<svg class="w-5 h-5"><use href="#icon-sparkles"></use></svg>',
           title: `= ${jpyFormatter.format(calcResult)} <span class="text-xs text-slate-400 ml-2">(Enterで適用またはコピー)</span>`,
           action: () => {
             const resultStr = calcResult.toString();
@@ -4966,7 +4966,7 @@ function getFilteredCommands(query) {
               target.dispatchEvent(new Event('input', { bubbles: true }));
               showToast(
                 `${resultStr} を金額欄に入力しました`,
-                '<span class="text-green-400">✨</span>',
+                '<span class="text-emerald-400">✨</span>',
               );
               return;
             }
@@ -4974,7 +4974,7 @@ function getFilteredCommands(query) {
             if (!navigator.clipboard || !navigator.clipboard.writeText) {
               showToast(
                 `= ${jpyFormatter.format(calcResult)}（コピーできない環境です）`,
-                '<span class="text-orange-400">⚠️</span>',
+                '<span class="text-amber-400">⚠️</span>',
               );
               return;
             }
@@ -4982,13 +4982,13 @@ function getFilteredCommands(query) {
               () => {
                 showToast(
                   `${jpyFormatter.format(calcResult)} をコピーしました`,
-                  '<span class="text-green-400">📋</span>',
+                  '<span class="text-emerald-400">📋</span>',
                 );
               },
               () => {
                 showToast(
                   `= ${jpyFormatter.format(calcResult)}（コピーに失敗しました）`,
-                  '<span class="text-orange-400">⚠️</span>',
+                  '<span class="text-amber-400">⚠️</span>',
                 );
               },
             );
