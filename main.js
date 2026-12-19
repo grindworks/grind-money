@@ -704,7 +704,21 @@ let currentMasterKey = null; // CryptoKey (extractable: false)
 let currentMasterKeyHash = ''; // string (SHA-256 hex)
 let pendingPasswordUpdate = Promise.resolve();
 
-async function setMasterPassword(password) {
+// File passwords are NFC-normalized, so the same text typed on another device gives the same key
+const MIN_FILE_PASSWORD_LENGTH = 8;
+
+function normalizePassword(password) {
+  return String(password || '').normalize('NFC');
+}
+
+// Files saved before normalization may use the password exactly as it was typed (composed or decomposed)
+function passwordCandidates(password) {
+  const typed = String(password || '');
+  return [...new Set([typed.normalize('NFC'), typed, typed.normalize('NFD')])];
+}
+
+async function setMasterPassword(rawPassword) {
+  const password = normalizePassword(rawPassword);
   const pwInput = document.getElementById('file-password');
   
   if (!password) {
@@ -728,6 +742,18 @@ async function setMasterPassword(password) {
   // 即座にDOMから平文パスワードを消去
   if (pwInput) pwInput.value = '';
   updatePasswordUI();
+}
+
+const PASSWORD_TOO_SHORT_MESSAGE = `パスワードは${MIN_FILE_PASSWORD_LENGTH}文字以上にしてください。入力し直してください。`;
+
+// Apply the header field; a short password is refused and left in the field to be corrected
+async function applyTypedPassword(password) {
+  const normalized = normalizePassword(password);
+  if (normalized && normalized.length < MIN_FILE_PASSWORD_LENGTH) {
+    showToast(PASSWORD_TOO_SHORT_MESSAGE, '⚠️');
+    return;
+  }
+  await setMasterPassword(normalized);
 }
 
 function updatePasswordUI() {
@@ -806,6 +832,27 @@ async function decryptData(encryptedData, keyMaterial) {
   } catch (e) {
     throw new Error('パスワードが間違っているか、ファイルが破損しています。');
   }
+}
+
+// Open with a typed password, including files saved before normalization
+async function decryptWithPassword(encryptedData, password) {
+  if (!password) throw new Error('Need password');
+  let lastError = null;
+  for (const candidate of passwordCandidates(password)) {
+    try {
+      const keyMaterial = await window.crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(candidate),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey'],
+      );
+      return await decryptData(encryptedData, keyMaterial);
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError;
 }
 // --------------------------------------
 
@@ -936,15 +983,18 @@ async function initSQLite() {
         const isEncrypted = magicStr === 'GRINDENC' || magicStr === 'GRINDEN2';
 
         if (isEncrypted) {
-          let keyMaterial = currentMasterKey;
+          let typedPassword = null;
           let success = false;
           let typedAttempts = 0;
           while (!success) {
             try {
-              if (!keyMaterial) {
-                throw new Error('Need password');
+              if (typedPassword !== null) {
+                Uints = await decryptWithPassword(Uints, typedPassword);
+                await setMasterPassword(typedPassword);
+              } else {
+                if (!currentMasterKey) throw new Error('Need password');
+                Uints = await decryptData(Uints, currentMasterKey);
               }
-              Uints = await decryptData(Uints, keyMaterial);
               success = true;
               lastSavedPasswordHash = currentMasterKeyHash;
             } catch (err) {
@@ -959,9 +1009,8 @@ async function initSQLite() {
                   "<h1 style='text-align:center; margin-top:20vh;'>保護のため停止しました。<br>リロードしてください。</h1>";
                 return;
               }
-              await setMasterPassword(promptPw);
+              typedPassword = promptPw;
               typedAttempts++;
-              keyMaterial = currentMasterKey;
             }
           }
         }
@@ -1351,7 +1400,7 @@ function renderMemoSuggestions() {
     // 親ブロックではない(parent_id IS NOT NULL)過去のメモを重複排除して直近使った順に取得
     // SQLiteでの安全な書き方(GROUP BY + MAX)を採用
     const res = db.exec(
-      "SELECT memo FROM records WHERE parent_id IS NOT NULL AND memo != '' GROUP BY memo ORDER BY MAX(id) DESC",
+      "SELECT memo FROM records WHERE parent_id IS NOT NULL AND memo != '' GROUP BY memo ORDER BY MAX(id) DESC LIMIT 100",
     );
     datalist.innerHTML = '';
     if (res.length > 0) {
@@ -3271,6 +3320,17 @@ async function saveGrindFile(isSaveAs = false) {
     // Blurring the password field starts setMasterPassword; saving must not read the key before it finishes
     await pendingPasswordUpdate;
 
+    // A rejected password stays in the field; never save as if no password had been entered
+    const pwInput = document.getElementById('file-password');
+    if (pwInput && pwInput.value) {
+      if (normalizePassword(pwInput.value).length < MIN_FILE_PASSWORD_LENGTH) {
+        await appAlert(PASSWORD_TOO_SHORT_MESSAGE);
+        isSaving = false;
+        return;
+      }
+      await setMasterPassword(pwInput.value);
+    }
+
     // ★ 抽出前にDBをデフラグし、ファイルサイズを最小化する
     db.run('VACUUM');
 
@@ -3301,7 +3361,7 @@ async function saveGrindFile(isSaveAs = false) {
         isSaving = false;
         return;
       } // キャンセル
-      const confirmHash = await getPasswordHash(confirmPw);
+      const confirmHash = await getPasswordHash(normalizePassword(confirmPw));
       if (confirmHash !== currentHash) {
         await appAlert('❌ パスワードが一致しません。保存を中止しました。');
         isSaving = false;
@@ -3485,15 +3545,18 @@ async function processFileHandle(handle, isDummy = false) {
     const isEncrypted = magicStr === 'GRINDENC' || magicStr === 'GRINDEN2';
 
     if (isEncrypted) {
-      let keyMaterial = currentMasterKey;
+      let typedPassword = null;
       let success = false;
       let typedAttempts = 0;
       while (!success) {
         try {
-          if (!keyMaterial) {
-            throw new Error('Need password'); // Force prompt if no key
+          if (typedPassword !== null) {
+            Uints = await decryptWithPassword(Uints, typedPassword);
+            await setMasterPassword(typedPassword);
+          } else {
+            if (!currentMasterKey) throw new Error('Need password'); // Force prompt if no key
+            Uints = await decryptData(Uints, currentMasterKey);
           }
-          Uints = await decryptData(Uints, keyMaterial);
           success = true;
         } catch (err) {
           const promptPw = await requestPasswordPrompt(
@@ -3505,10 +3568,9 @@ async function processFileHandle(handle, isDummy = false) {
             restorePasswordState(); // 誤入力したパスワードを、開いているファイルに残さない
             return; // キャンセルして処理を中断
           }
-          
-          await setMasterPassword(promptPw);
+
+          typedPassword = promptPw;
           typedAttempts++;
-          keyMaterial = currentMasterKey;
         }
       }
     }
@@ -4808,6 +4870,10 @@ function getPasswordCommands() {
           await appAlert('パスワードが空です。設定を中止しました。');
           return;
         }
+        if (normalizePassword(pw).length < MIN_FILE_PASSWORD_LENGTH) {
+          await appAlert(PASSWORD_TOO_SHORT_MESSAGE);
+          return;
+        }
         await setMasterPassword(pw);
         showToast('パスワードを設定しました。次回の保存時に確認と暗号化を行います', '🔒');
       },
@@ -5136,13 +5202,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const pwInput = document.getElementById('file-password');
   if (pwInput) {
     pwInput.addEventListener('change', async (e) => {
-      pendingPasswordUpdate = setMasterPassword(e.target.value);
+      pendingPasswordUpdate = applyTypedPassword(e.target.value);
       await pendingPasswordUpdate;
     });
     pwInput.addEventListener('keydown', async (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        pendingPasswordUpdate = setMasterPassword(e.target.value);
+        pendingPasswordUpdate = applyTypedPassword(e.target.value);
         await pendingPasswordUpdate;
         pwInput.blur();
       }
