@@ -23,3 +23,11 @@ Values, formats, past faults and reasons for this product. `AGENTS.md` is what t
 
 - Japanese comments in `main.js` and `index.html` stay: `web.md` §5 do not require rewriting existing comments.
 - `sw.js` has an `offline.html` fallback; keep it in the precache, and keep its text bilingual.
+
+## Opening, saving and the kept backup
+
+- Opening a file replaces the open one only after the new file proves readable: a plain `records` table with integer ids, and settings that load. On any failure the open file, its name and its password stay.
+- The field being edited is committed to the old file first, and the old rows are removed before the new ones are drawn, because row ids repeat across files.
+- Text typed into an add row but not added keeps the file marked as unsaved after a save, with a message.
+- A backup the user chose to keep at startup (`keepStoredDraft`) survives opening and saving files. Only a newer backup replaces it.
+- Setting, changing or removing the password marks the file as unsaved.

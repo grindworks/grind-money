@@ -137,6 +137,7 @@ let draftGeneration = 0; // Draft generation (prevent stale overwrite)
 let draftSaveInFlight = null; // Promise for the current draft save
 let statusTimeoutId = null; // Status bar notification timer
 let isSaving = false; // Prevent concurrent saves flag
+let keepStoredDraft = false; // The user chose to keep the stored backup; only a newer backup may replace it
 let isSwitchingFile = false; // Set while old block elements are removed so their blur does not write to the new file
 let lastSavedPasswordHash = ''; // Track password changes via hash
 
@@ -248,6 +249,7 @@ async function saveDraft(uints) {
   try {
     const idb = await openDB();
     const tx = idb.transaction(STORE_NAME, 'readwrite');
+    keepStoredDraft = false;
     tx.objectStore(STORE_NAME).put(uints, 'latest_draft');
     await new Promise((resolve, reject) => {
       tx.oncomplete = () => resolve();
@@ -277,7 +279,7 @@ async function loadDraft() {
 }
 
 async function clearDraft() {
-  if (isSecondaryTab) return;
+  if (isSecondaryTab || keepStoredDraft) return;
   try {
     const idb = await openDB();
     const tx = idb.transaction(STORE_NAME, 'readwrite');
@@ -369,7 +371,10 @@ function setDirty(state) {
     clearDraft();
   }
 
-  if (isDirty === state) return;
+  if (isDirty === state) {
+    updateFileIndicators(); // The open file may have changed even if the state did not
+    return;
+  }
 
   isDirty = state;
   const badge = document.getElementById('dirty-badge');
@@ -394,10 +399,14 @@ function setDirty(state) {
     }
   }
 
-  // タブのタイトルとファイル名バッジの反映
+  updateFileIndicators();
+}
+
+// File-name badge and tab title
+function updateFileIndicators() {
   const fileName = fileHandle && fileHandle.name ? fileHandle.name : 'Unsaved.money';
   const titleBase = `${fileName} - Money`;
-  document.title = state ? `* ${titleBase}` : titleBase;
+  document.title = isDirty ? `* ${titleBase}` : titleBase;
   const filenameBadge = document.getElementById('current-filename');
   if (filenameBadge) {
     filenameBadge.textContent = fileName;
@@ -754,6 +763,12 @@ async function applyTypedPassword(password) {
     return;
   }
   await setMasterPassword(normalized);
+  markPasswordChange();
+}
+
+// The file on disk keeps its old protection until it is saved, so a changed password is an unsaved change
+function markPasswordChange() {
+  if (currentMasterKeyHash !== lastSavedPasswordHash) setDirty(true);
 }
 
 function updatePasswordUI() {
@@ -855,6 +870,42 @@ async function decryptWithPassword(encryptedData, password) {
   throw lastError;
 }
 // --------------------------------------
+
+// Accept only a plain records table with integer ids
+function hasSafeRecords(database) {
+  try {
+    const table = database.exec(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'records'",
+    );
+    const columns = database.exec('PRAGMA table_info(records)');
+    if (table.length === 0 || columns.length === 0) return false;
+    const names = columns[0].values.map((col) => col[1]);
+    if (!['id', 'parent_id', 'memo', 'amount', 'created_at'].every((name) => names.includes(name))) {
+      return false;
+    }
+    const unsafe = database.exec(
+      "SELECT 1 FROM records WHERE typeof(id) <> 'integer' OR typeof(parent_id) NOT IN ('integer', 'null') LIMIT 1",
+    );
+    return unsafe.length === 0;
+  } catch (e) {
+    return false;
+  }
+}
+
+// Text typed into an add row or the new-block field but not added yet is not in the saved file
+function hasPendingEntry() {
+  return Array.from(
+    document.querySelectorAll(
+      '#new-block-memo, #blocks-container .item-memo, #blocks-container .item-amount',
+    ),
+  ).some((el) => el.value.trim() !== '');
+}
+
+// Commit the field being edited to the open file before another file replaces it
+function commitActiveEdit() {
+  const el = document.activeElement;
+  if (el && el.hasAttribute('data-field') && typeof el.blur === 'function') el.blur();
+}
 
 // データベースの後方互換性（スキーマ移行）を担保する
 function migrateDatabase() {
@@ -1020,6 +1071,7 @@ async function initSQLite() {
       ) {
         await clearDraft();
       } else {
+        keepStoredDraft = true;
         await appAlert(
           'バックアップを残したまま起動します。\n次回起動時に再度確認します。\n※ このまま編集すると、新しい内容でバックアップが上書きされます。',
         );
@@ -1040,7 +1092,7 @@ async function initSQLite() {
         try {
           if (db) db.close();
         } catch (e) {}
-        await clearDraft();
+        keepStoredDraft = true; // Never delete a backup that could not be read
         db = new SQL.Database();
         db.run(`
           CREATE TABLE IF NOT EXISTS records (
@@ -2059,8 +2111,8 @@ function updatePeriodDropdown() {
   if (res.length > 0) {
     res[0].values.forEach((row) => {
       if (row[0]) {
-        months.push(row[0]);
-        years.add(row[0].split('-')[0]);
+        months.push(String(row[0]));
+        years.add(String(row[0]).split('-')[0]);
       }
     });
   }
@@ -2461,12 +2513,12 @@ function buildFilteredTree() {
             safeAmount = Number.isFinite(num) ? num : null;
           }
           return {
-            id,
-            parent_id,
-            memo,
+            id: Number(id),
+            parent_id: parent_id === null ? null : Number(parent_id),
+            memo: memo === null ? null : String(memo),
             amount: safeAmount,
-            created_at,
-            account,
+            created_at: created_at ? String(created_at) : null,
+            account: account === null ? null : String(account),
             children: [],
           };
         })
@@ -3277,6 +3329,13 @@ function duplicateRecord(id) {
 }
 
 // 4. 【核心部】 File System Access API を使った保存
+// After a save, stay unsaved and say so while an add row still holds text
+function keepPendingEntryUnsaved() {
+  if (!hasPendingEntry()) return;
+  setDirty(true);
+  showToast('保存しましたが、まだ追加していない入力があります。その行で Enter を押して追加し、もう一度保存してください。', '⚠️', { duration: 6000 });
+}
+
 async function saveGrindFile(isSaveAs = false) {
   if (!db) return;
   if (isSecondaryTab) return;
@@ -3329,6 +3388,7 @@ async function saveGrindFile(isSaveAs = false) {
         return;
       }
       await setMasterPassword(pwInput.value);
+      markPasswordChange();
     }
 
     // ★ 抽出前にDBをデフラグし、ファイルサイズを最小化する
@@ -3437,6 +3497,7 @@ async function saveGrindFile(isSaveAs = false) {
           `データを "${a.download}" としてダウンロードしました`,
           '<span class="text-emerald-400">💾</span>',
         );
+        keepPendingEntryUnsaved();
         showSaveSuccessFeedback();
         lastSavedPasswordHash = currentHash;
         return;
@@ -3475,6 +3536,7 @@ async function saveGrindFile(isSaveAs = false) {
       `データを "${fileHandle.name}" に保存しました`,
       '<span class="text-emerald-400">💾</span>',
     );
+    keepPendingEntryUnsaved();
     showSaveSuccessFeedback();
     lastSavedPasswordHash = currentHash;
   } catch (err) {
@@ -3517,6 +3579,8 @@ async function processFileHandle(handle, isDummy = false) {
     await appAlert('データベースエンジンを起動中です。数秒待ってから再度お試しください。');
     return;
   }
+
+  commitActiveEdit();
 
   // 読み込みに失敗・中断した場合に、開いているファイルのパスワード状態を元に戻すための退避
   const prevMasterKey = currentMasterKey;
@@ -3578,11 +3642,26 @@ async function processFileHandle(handle, isDummy = false) {
     let newDb;
     try {
       newDb = new SQL.Database(Uints);
-      if (!hasRecordsTable(newDb)) throw new Error('records table not found');
+      if (!hasSafeRecords(newDb)) throw new Error('records table not found or unsafe');
     } catch (e) {
       if (newDb) newDb.close();
       throw new Error('Invalid Money database file.');
     }
+
+    // Keep the open file until the new one has loaded its settings too
+    const previousDb = db;
+    db = newDb;
+    try {
+      migrateDatabase();
+      loadSettingsFromDb(); // ファイル固有の設定をUIに反映
+    } catch (switchError) {
+      db = previousDb;
+      if (previousDb) loadSettingsFromDb();
+      newDb.close();
+      throw switchError;
+    }
+    committed = true;
+    if (previousDb) previousDb.close();
 
     // 読み込みが確定してから、パスワード状態を新しいファイルに合わせる
     if (isEncrypted) {
@@ -3592,22 +3671,15 @@ async function processFileHandle(handle, isDummy = false) {
       await setMasterPassword('');
     }
 
-    if (db) {
-      db.close();
-    }
-    db = newDb;
-    committed = true;
-    migrateDatabase();
-
     // Block ids repeat across files: drop old block elements so their form input is not carried over
     isSwitchingFile = true;
     try {
       document.querySelectorAll('#blocks-container > [id^="block-"]').forEach((el) => el.remove());
+      const newBlockInput = document.getElementById('new-block-memo');
+      if (newBlockInput) newBlockInput.value = '';
     } finally {
       isSwitchingFile = false;
     }
-
-    loadSettingsFromDb(); // ファイル固有の設定をUIに反映
 
     // 🎯 ファイル切り替え時のグローバル状態完全リセット（データ汚染防止）
     lastUsedDates = {};
@@ -3647,6 +3719,7 @@ async function processFileHandle(handle, isDummy = false) {
 
 // 5.1 「開く」ボタンから File System Access API を使った読み込み
 async function loadGrindFile() {
+  commitActiveEdit();
   if (isDirty) {
     if (!(await appConfirm('未保存のデータがあります。変更を破棄して別のファイルを開きますか？'))) return;
   }
@@ -3960,7 +4033,7 @@ async function exportCSV(format = 'yayoi') {
     const escCredit = sanitizeCsvCell(creditAcc);
 
     // 日付フォーマット変換
-    const dStr = row[3] ? row[3].split(' ')[0] : '';
+    const dStr = row[3] ? String(row[3]).split(' ')[0] : '';
     let fwYear = '00',
       mm = '00',
       dd = '00',
@@ -4676,7 +4749,7 @@ async function copyAsMarkdown() {
 
   let markdown = '## 出力データ (Markdown)\n\n';
   rows.forEach((row) => {
-    const date = row[0] ? row[0].split(' ')[0] : '日付なし';
+    const date = row[0] ? String(row[0]).split(' ')[0] : '日付なし';
     const account = escapeMarkdown(row[1] || '未分類');
     const memo = escapeMarkdown(row[2] || '名称未設定');
     const amountStr =
@@ -4875,6 +4948,7 @@ function getPasswordCommands() {
           return;
         }
         await setMasterPassword(pw);
+        markPasswordChange();
         showToast('パスワードを設定しました。次回の保存時に確認と暗号化を行います', '🔒');
       },
     },
@@ -4887,6 +4961,7 @@ function getPasswordCommands() {
       action: async () => {
         if ((await appConfirm('パスワード設定を解除しますか？\n（次回保存時にファイルが暗号化されなくなります）'))) {
           await setMasterPassword('');
+          markPasswordChange();
           showToast('パスワードを解除しました', '🔓');
         }
       },
@@ -5220,6 +5295,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnClearPw.addEventListener('click', async () => {
       if ((await appConfirm('パスワード設定を解除しますか？\n（次回保存時にファイルが暗号化されなくなります）'))) {
         await setMasterPassword('');
+        markPasswordChange();
       }
     });
   }
