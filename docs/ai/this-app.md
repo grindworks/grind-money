@@ -31,3 +31,7 @@ Values, formats, past faults and reasons for this product. `AGENTS.md` is what t
 - Text typed into an add row but not added keeps the file marked as unsaved after a save, with a message.
 - A backup the user chose to keep at startup (`keepStoredDraft`) survives opening and saving files. Only a newer backup replaces it.
 - Setting, changing or removing the password marks the file as unsaved.
+- A file changed outside the window since it was opened or saved (size or time differs) asks before it is overwritten.
+- A save writes to the file that was open when it started; opening another file waits until it finishes.
+- CSV import: columns are detected again for every file, rows without a date are skipped and counted, and an amount with irregular comma grouping (`12,34`) is refused.
+- Export: a negative 売掛金 or 未収入金 is a payment received, so it is written as 普通預金 / 売掛金.

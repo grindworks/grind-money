@@ -62,17 +62,13 @@ function roundAwayFromZero(value) {
   return Object.is(rounded, -0) || rounded === 0 ? 0 : rounded;
 }
 
+// Commas are digit grouping in threes (1,234,567). Any other pattern is a typing error, so return
+// null instead of reading 1,0000 as 1. 1.234,56 with grouped dots is accepted
 function normalizeGroupedNumber(match) {
-  const lastComma = match.lastIndexOf(',');
-  const lastDot = match.lastIndexOf('.');
-  if (lastComma > lastDot && lastDot !== -1) return match.replace(/\./g, '').replace(/,/g, '.');
-  if (lastDot > lastComma && lastComma !== -1) return match.replace(/,/g, '');
-  if (lastComma !== -1) {
-    if (/,\d{3}$/.test(match)) return match.replace(/,/g, '');
-    return match.replace(/,/g, '.');
-  }
-  if ((match.match(/\./g) || []).length > 1) return null;
-  return match;
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(match)) return match.replace(/,/g, '');
+  if (/^\d{1,3}(\.\d{3})+,\d+$/.test(match)) return match.replace(/\./g, '').replace(',', '.');
+  if (/^\d+\.\d+$/.test(match)) return match;
+  return null;
 }
 
 function normalizeAmountText(raw) {
@@ -100,21 +96,14 @@ function normalizeAmountText(raw) {
   if (/^\([\d,.]+\)$/.test(normalized)) {
     normalized = '-' + normalized.replace(/[()]/g, '');
   }
-  if (normalized.endsWith('-') && !normalized.startsWith('-')) {
-    normalized = '-' + normalized.slice(0, -1);
-  }
+  normalized = normalized.replace(/^([\d.]+)-$/, '-$1');
   return normalized;
 }
 
 function clearMigratedLocalStorageIfPresent() {
   try {
-    const keysToMigrate = ['customAccountDict', 'fiscalMonth', 'accountDict'];
-    for (const key of keysToMigrate) {
-      if (localStorage.getItem(key) === null) continue;
-      if (getDbSetting(key) !== null) {
-        localStorage.removeItem(key);
-      }
-    }
+    for (const key of db.copiedLegacySettings || []) localStorage.removeItem(key);
+    db.copiedLegacySettings = [];
   } catch (e) {
     // Blocked site data must not make a finished save look failed
   }
@@ -963,6 +952,7 @@ function migrateDatabase() {
             if (!exists) {
               // No setDirty: localStorage keeps the value until a save, so nothing is lost
               insertStmt.run([key, oldVal]);
+              db.copiedLegacySettings = [...(db.copiedLegacySettings || []), key];
             }
           }
         }
@@ -1251,6 +1241,8 @@ function evaluateMath(expr) {
 
     // CSP環境 (unsafe-eval禁止) 対応のため、new Function を排除し
     // Shunting-yard アルゴリズムによる安全な数式評価パーサーを実装
+    // A minus before a parenthesis binds tighter than * and /, so 6/-(3) is -2
+    const NEGATE = '~';
     let tokens = [];
     let numStr = '';
     for (let i = 0; i < sanitized.length; i++) {
@@ -1264,7 +1256,7 @@ function evaluateMath(expr) {
           if (numStr) {
             // 単項マイナスの直後が括弧だった場合の救済措置
             if (numStr === '-') {
-              tokens.push('-1', '*');
+              tokens.push('-1', NEGATE);
             } else {
               tokens.push(numStr);
             }
@@ -1274,12 +1266,9 @@ function evaluateMath(expr) {
         }
       }
     }
-    if (numStr) {
-      if (numStr === '-') tokens.push('-1', '*');
-      else tokens.push(numStr);
-    }
+    if (numStr) tokens.push(numStr);
 
-    const precedence = { '+': 1, '-': 1, '*': 2, '/': 2 };
+    const precedence = { '+': 1, '-': 1, '*': 2, '/': 2, [NEGATE]: 3 };
     const outputQueue = [];
     const operatorStack = [];
 
@@ -1287,7 +1276,7 @@ function evaluateMath(expr) {
       if (!isNaN(parseFloat(token))) {
         if (String(token).split('.').length > 2) return null;
         outputQueue.push(parseFloat(token));
-      } else if ('+-*/'.includes(token)) {
+      } else if (Object.hasOwn(precedence, token)) {
         while (
           operatorStack.length > 0 &&
           operatorStack[operatorStack.length - 1] !== '(' &&
@@ -1320,7 +1309,7 @@ function evaluateMath(expr) {
         if (a === undefined || b === undefined) return null;
         if (token === '+') evalStack.push(a + b);
         else if (token === '-') evalStack.push(a - b);
-        else if (token === '*') evalStack.push(a * b);
+        else if (token === '*' || token === NEGATE) evalStack.push(a * b);
         else if (token === '/') evalStack.push(a / b);
       }
     }
@@ -3214,8 +3203,19 @@ async function insertTemplate(templateId) {
 
 // 3.5 データの削除（DELETE文の実行）
 async function deleteRecord(id, isBlock = false) {
-  const msg = isBlock 
-    ? '⚠️ 警告 ⚠️\nこのブロックを削除しますか？\n（中に含まれるすべての明細データも完全に削除されます）'
+  let childCount = 0;
+  if (isBlock) {
+    let countStmt;
+    try {
+      countStmt = db.prepare('SELECT COUNT(*) FROM records WHERE parent_id = ?');
+      countStmt.bind([id]);
+      if (countStmt.step()) childCount = countStmt.get()[0];
+    } finally {
+      if (countStmt) countStmt.free();
+    }
+  }
+  const msg = isBlock
+    ? `⚠️ 警告 ⚠️\nこのブロックを削除しますか？\n（中の明細 ${childCount} 件も、表示していない期間の分を含めて完全に削除されます）`
     : 'この記録を削除しますか？';
   if (!(await appConfirm(msg))) return;
   let stmt;
@@ -3336,11 +3336,44 @@ function keepPendingEntryUnsaved() {
   showToast('保存しましたが、まだ追加していない入力があります。その行で Enter を押して追加し、もう一度保存してください。', '⚠️', { duration: 6000 });
 }
 
+// Size and time of the open file as this tab last read or wrote it
+let knownFileState = null;
+
+async function rememberFileState(handle, file = null) {
+  try {
+    const current = file || (await handle.getFile());
+    knownFileState = { handle, size: current.size, lastModified: current.lastModified };
+  } catch (e) {
+    knownFileState = null;
+  }
+}
+
+// Ask before replacing changes that another app, tab or synced device made to the open file
+async function confirmFileUnchanged(handle) {
+  if (!knownFileState || knownFileState.handle !== handle) return true;
+  let current;
+  try {
+    current = await handle.getFile();
+  } catch (e) {
+    return true; // Missing or unreadable: the write below reports it
+  }
+  if (
+    current.size === knownFileState.size &&
+    current.lastModified === knownFileState.lastModified
+  ) {
+    return true;
+  }
+  return appConfirm(
+    `「${handle.name}」は、開いた後にこの画面の外で変更されています。\n\nその変更を上書きして保存しますか？ 両方を残すには、キャンセルして「複製して保存する」を使ってください。`,
+  );
+}
+
 async function saveGrindFile(isSaveAs = false) {
   if (!db) return;
   if (isSecondaryTab) return;
   if (isSaving) return;
   isSaving = true;
+  let targetFileHandle = fileHandle; // Another file may be opened while a dialog waits
 
   // 🎯 Gold-Rank: 現在フォーカス中の要素を特定・記憶する
   let activeSelector = null;
@@ -3456,11 +3489,11 @@ async function saveGrindFile(isSaveAs = false) {
       }
     };
 
-    if (isSaveAs || !fileHandle || fileHandle.isDummy) {
+    if (isSaveAs || !targetFileHandle || targetFileHandle.isDummy) {
       if ('showSaveFilePicker' in window) {
         try {
           const todayStr = getTodayString().replace(/-/g, '');
-          fileHandle = await window.showSaveFilePicker({
+          targetFileHandle = await window.showSaveFilePicker({
             suggestedName: `Money_${todayStr}.money`,
             types: [
               {
@@ -3469,6 +3502,7 @@ async function saveGrindFile(isSaveAs = false) {
               },
             ],
           });
+          fileHandle = targetFileHandle;
         } catch (err) {
           if (err && err.name !== 'AbortError') {
             showToast(
@@ -3485,33 +3519,41 @@ async function saveGrindFile(isSaveAs = false) {
         const a = document.createElement('a');
         a.href = url;
         const todayStr = getTodayString().replace(/-/g, '');
-        a.download = fileHandle && fileHandle.name ? fileHandle.name : `Money_${todayStr}.money`;
+        a.download = targetFileHandle && targetFileHandle.name ? targetFileHandle.name : `Money_${todayStr}.money`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        if (dirtyEpoch === epochAtExport) setDirty(false);
-        clearMigratedLocalStorageIfPresent();
         showToast(
           `データを "${a.download}" としてダウンロードしました`,
           '<span class="text-emerald-400">💾</span>',
         );
-        keepPendingEntryUnsaved();
+        // The browser does not report a cancelled download, so keep the backup until the user confirms
+        if (
+          dirtyEpoch === epochAtExport &&
+          (await appConfirm(
+            'ダウンロードは完了しましたか？\nOKを押すと、このデータを「保存済み」にします。',
+          ))
+        ) {
+          setDirty(false);
+          clearMigratedLocalStorageIfPresent();
+          lastSavedPasswordHash = currentHash;
+          keepPendingEntryUnsaved();
+        }
         showSaveSuccessFeedback();
-        lastSavedPasswordHash = currentHash;
         return;
       }
     }
 
     // --- File System権限の「サイレント没収」からのリカバリ ---
-    if (fileHandle && !fileHandle.isDummy) {
+    if (targetFileHandle && !targetFileHandle.isDummy) {
       try {
-        const permission = await fileHandle.queryPermission({
+        const permission = await targetFileHandle.queryPermission({
           mode: 'readwrite',
         });
         if (permission !== 'granted') {
-          const request = await fileHandle.requestPermission({
+          const request = await targetFileHandle.requestPermission({
             mode: 'readwrite',
           });
           if (request !== 'granted') {
@@ -3526,14 +3568,17 @@ async function saveGrindFile(isSaveAs = false) {
       }
     }
 
-    const writable = await fileHandle.createWritable();
+    if (!(await confirmFileUnchanged(targetFileHandle))) return;
+
+    const writable = await targetFileHandle.createWritable();
     await writable.write(data);
     await writable.close();
+    await rememberFileState(targetFileHandle);
     if (dirtyEpoch === epochAtExport) setDirty(false);
     clearMigratedLocalStorageIfPresent();
 
     showToast(
-      `データを "${fileHandle.name}" に保存しました`,
+      `データを "${targetFileHandle.name}" に保存しました`,
       '<span class="text-emerald-400">💾</span>',
     );
     keepPendingEntryUnsaved();
@@ -3577,6 +3622,11 @@ async function saveGrindFile(isSaveAs = false) {
 async function processFileHandle(handle, isDummy = false) {
   if (!SQL) {
     await appAlert('データベースエンジンを起動中です。数秒待ってから再度お試しください。');
+    return;
+  }
+  // The save in progress still uses the open file's password and unsaved state
+  if (isSaving) {
+    showToast('保存が終わってから、もう一度ファイルを開いてください。', '⚠️');
     return;
   }
 
@@ -3694,6 +3744,7 @@ async function processFileHandle(handle, isDummy = false) {
 
     // UI更新の前にハンドルをセットして正しいファイル名を反映させる
     fileHandle = handle;
+    rememberFileState(handle, file);
     setDirty(false);
 
     showToast(
@@ -3975,6 +4026,11 @@ async function exportCSV(format = 'yayoi') {
       else if (hasExactTag(childMemo, '支払')) isIncome = false;
     }
 
+    // A negative receivable is money coming in, so it goes to the credit side
+    const isReceivableCollected =
+      !isCollection && rawAmount < 0 && (account === '売掛金' || account === '未収入金');
+    if (isReceivableCollected) isIncome = true;
+
     // メモのタグで指定された相手科目（発生行のみ）
     const taggedPartner = isCollection ? null : getTaggedPartnerAccount(memo, isIncome);
 
@@ -3989,7 +4045,8 @@ async function exportCSV(format = 'yayoi') {
 
       // メモに特定のタグがあれば、相手科目を上書き
       if (taggedPartner) partnerAcc = taggedPartner;
-      else if (account === '売掛金' || account === '買掛金') partnerAcc = '普通預金'; // 掛金のデフォルト相手科目
+      else if (account === '売掛金' || account === '買掛金' || isReceivableCollected)
+        partnerAcc = '普通預金'; // 掛金のデフォルト相手科目
       else isPartnerSpecified = false;
 
       // 決済行が作られている経費は、発生時点では未払いだったとみなす
@@ -4000,7 +4057,7 @@ async function exportCSV(format = 'yayoi') {
         debitAcc = partnerAcc;
         creditAcc = account;
         // 🚨 デグレ修正: 売掛金発生の特例
-        if (account === '売掛金') {
+        if (account === '売掛金' && !isReceivableCollected) {
           debitAcc = '売掛金';
           creditAcc = '売上高';
         }
@@ -4238,6 +4295,11 @@ function showCSVModal() {
   window.isSystemModalOpen = true;
   document.body.style.overflow = 'hidden';
   setAppInert(true);
+  // Forget the previous file's columns, so they are detected again for this one
+  ['map-date', 'map-account', 'map-memo', 'map-amount'].forEach((id) => {
+    const select = document.getElementById(id);
+    if (select) select.innerHTML = '';
+  });
   updateCSVPreview(); // プレビューとマッピングを初期描画
 }
 
@@ -4264,7 +4326,8 @@ function updateCSVPreview() {
       // BOMのスキップ
       if (i === 0 && char.charCodeAt(0) === 0xfeff) continue;
 
-      if (char === '"' && nextChar === '"') {
+      // A doubled quote is a literal only inside a quoted cell; outside it is an empty quoted cell
+      if (char === '"' && inQuotes && nextChar === '"') {
         currentCellStr += '"';
         i++; // エスケープされたクオートをスキップ
       } else if (char === '"') {
@@ -4497,6 +4560,15 @@ async function executeCSVImport() {
     return;
   }
 
+  if (
+    mapDate === -1 &&
+    !(await appConfirm(
+      '日付の列が選ばれていません。\n\nすべての明細を今日の日付で取り込みますか？',
+    ))
+  ) {
+    return;
+  }
+
   // モーダルを閉じると pendingCSVData がクリアされてしまうため、退避しておく
   const dataToImport = [...pendingCSVData];
 
@@ -4505,6 +4577,7 @@ async function executeCSVImport() {
   let successCount = 0;
   let skippedAmountCount = 0;
   let skippedInsertCount = 0;
+  let skippedDateCount = 0;
   let suggestStmt = null;
   let insertStmt = null;
 
@@ -4585,6 +4658,11 @@ async function executeCSVImport() {
 
       let parsedDate = null;
       const dStr = dateStr.trim();
+      // A total or note line has no date; today's date would be a wrong entry
+      if (mapDate !== -1 && dStr === '') {
+        skippedDateCount++;
+        continue;
+      }
       if (dStr !== '') {
         const ymd = dStr.match(
           new RegExp(`^(\\d{4})[\\/\\-.年](\\d{1,2})[\\/\\-.月](\\d{1,2})日?${TIME_SUFFIX}$`),
@@ -4672,10 +4750,10 @@ async function executeCSVImport() {
     window.currentActiveMonths = null;
     setActiveQuickPeriodButton(null);
 
-    const skipTotal = skippedAmountCount + skippedInsertCount;
+    const skipTotal = skippedAmountCount + skippedDateCount + skippedInsertCount;
     const skipNote =
       skipTotal > 0
-        ? `（スキップ ${skipTotal} 件: 金額不明 ${skippedAmountCount} / 登録失敗 ${skippedInsertCount}）`
+        ? `（スキップ ${skipTotal} 件: 金額不明 ${skippedAmountCount} / 日付なし ${skippedDateCount} / 登録失敗 ${skippedInsertCount}）`
         : '';
     showToast(
       `${successCount} 件のデータをインポートしました${skipNote}`,
@@ -4870,7 +4948,7 @@ const commandsList = [
   {
     id: 'markdown',
     icon: '<svg class="w-5 h-5"><use href="#icon-copy"></use></svg>',
-    title: 'Markdownとしてコピー (GrindSite用)',
+    title: 'Markdownとしてコピー',
     action: copyAsMarkdown,
   },
   {
@@ -6265,3 +6343,22 @@ if ('serviceWorker' in navigator) {
     );
   });
 }
+
+// An app left open past midnight must not keep yesterday as the default date of the add rows
+let defaultDay = getTodayString();
+function refreshDefaultDay() {
+  const today = getTodayString();
+  if (document.hidden || today === defaultDay) return;
+  Object.keys(lastUsedDates).forEach((blockId) => {
+    if (lastUsedDates[blockId] === defaultDay) delete lastUsedDates[blockId];
+  });
+  document.querySelectorAll('#blocks-container .item-date').forEach((input) => {
+    if (input.value === defaultDay && input.defaultValue === defaultDay) {
+      input.defaultValue = today;
+      input.value = today;
+    }
+  });
+  defaultDay = today;
+}
+document.addEventListener('visibilitychange', refreshDefaultDay);
+window.addEventListener('focus', refreshDefaultDay);
